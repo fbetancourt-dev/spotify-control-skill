@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spotify-control-skill"
+version = "1.0.0"
+description = "Universal Spotify Agent Skill for Google Antigravity, Codex, Claude Code, Cursor, and Agents."
+readme = "README.md"
+authors = [
+    { name = "Francisco Betancourt", email = "56274588+fbetancourt-dev@users.noreply.github.com" }
+]
+license = { text = "MIT" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Multimedia :: Sound/Audio :: Players",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+"Homepage" = "https://github.com/fbetancourt-dev/spotify-control-skill"
+"Bug Tracker" = "https://github.com/fbetancourt-dev/spotify-control-skill/issues"
+
+[project.scripts]
+play-spotify = "scripts.play_spotify:main"
