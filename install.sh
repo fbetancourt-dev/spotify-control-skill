@@ -1,18 +1,35 @@
 #!/usr/bin/env bash
-# Universal Installer Script for spotify-control Agent Skill
+# Universal POSIX Installer Script (Linux / macOS) for spotify-control Agent Skill
 set -e
 
-echo "=== Spotify Agent Skill Universal Installer ==="
+echo "=== Spotify Agent Skill Universal Installer (Linux & macOS) ==="
+
 HOME_DIR="$HOME"
-
-TARGETS=(
-    "$HOME_DIR/.gemini/config/skills/spotify-control"
-    "$HOME_DIR/.codex/skills/spotify-control"
-    "$HOME_DIR/.claude/skills/spotify-control"
-    "$HOME_DIR/.agents/skills/spotify-control"
-)
-
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+
+# Target platform directories
+GEMINI_DIR="$HOME_DIR/.gemini/config/skills/spotify-control"
+CODEX_DIR="$HOME_DIR/.codex/skills/spotify-control"
+CLAUDE_DIR="$HOME_DIR/.claude/skills/spotify-control"
+AGENTS_DIR="$HOME_DIR/.agents/skills/spotify-control"
+
+TARGETS=()
+
+if [ "$#" -eq 0 ]; then
+    # Default: Install across all platforms
+    TARGETS+=("$GEMINI_DIR" "$CODEX_DIR" "$CLAUDE_DIR" "$AGENTS_DIR")
+else
+    for arg in "$@"; do
+        case $arg in
+            --antigravity|--gemini) TARGETS+=("$GEMINI_DIR") ;;
+            --codex) TARGETS+=("$CODEX_DIR") ;;
+            --claude) TARGETS+=("$CLAUDE_DIR") ;;
+            --agents) TARGETS+=("$AGENTS_DIR") ;;
+            --all) TARGETS=("$GEMINI_DIR" "$CODEX_DIR" "$CLAUDE_DIR" "$AGENTS_DIR") ;;
+            *) echo "Unknown flag: $arg" ;;
+        esac
+    done
+fi
 
 for TARGET in "${TARGETS[@]}"; do
     echo "Installing to: $TARGET"
@@ -23,4 +40,4 @@ for TARGET in "${TARGETS[@]}"; do
 done
 
 echo ""
-echo "✅ Installation complete across all AI platforms (Antigravity, Codex, Claude Code, Agents)!"
+echo "✅ Installation complete across target AI platforms!"

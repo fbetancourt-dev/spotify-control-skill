@@ -13,11 +13,11 @@ Fully compatible with **Linux**, **macOS**, and **Windows**, and integrated for 
 
 ## Cross-Platform Capabilities
 
-| OS | Remote Web API Control | Local Playback Fallback Method | Audio Routing |
-|----|-----------------------|--------------------------------|---------------|
-| 🐧 **Linux** | Full OAuth 2.0 Web API | MPRIS2 D-Bus (`dbus-send`) | PulseAudio / PipeWire / Spotify Connect |
-| 🍎 **macOS** | Full OAuth 2.0 Web API | AppleScript (`osascript`) | Spotify Connect / CoreAudio |
-| 🪟 **Windows** | Full OAuth 2.0 Web API | Win32 Media Keys (`user32.dll`) | Spotify Connect / WASAPI |
+| OS | Remote Web API Control | Local Playback Fallback Method | Audio Routing | Installer |
+|----|-----------------------|--------------------------------|---------------|-----------|
+| 🐧 **Linux** | Full OAuth 2.0 Web API | MPRIS2 D-Bus (`dbus-send`) | PulseAudio / PipeWire / Spotify Connect | `bash install.sh` |
+| 🍎 **macOS** | Full OAuth 2.0 Web API | AppleScript (`osascript`) | Spotify Connect / CoreAudio | `bash install.sh` |
+| 🪟 **Windows** | Full OAuth 2.0 Web API | Win32 Media Keys (`user32.dll`) | Spotify Connect / WASAPI | `.\install.ps1` or `install.bat` |
 
 ---
 
@@ -25,7 +25,7 @@ Fully compatible with **Linux**, **macOS**, and **Windows**, and integrated for 
 
 - 🎧 **Spotify Connect Audio Routing**: Automatically route playback to external speakers (e.g. Amazon Echo / Alexa) and transfer sessions seamlessly.
 - 💻 **Cross-Platform Engine**: Universal Python 3 core supporting Linux D-Bus, macOS AppleScript, and Windows Win32 media dispatchers.
-- 📊 **User Top Tracks Discovery**: Query short-term, medium-term, or long-term top tracks to personalize music recommendations.
+- 📊 **User Top Tracks & Audio Features**: Query short-term/medium-term/long-term top tracks, BPM, energy, valence, and recently played tracks.
 - 🤖 **AI Music Recommendations**: Generate algorithmic recommendations using seed tracks, artists, or genres.
 - 🎛️ **Full Playback Controls**: Track search, play/pause, next, previous, seek position, volume adjustment (0-100%), shuffle, and repeat modes.
 - 📝 **Smart Playlist Generator**: Batch create and populate custom playlists automatically.
@@ -39,8 +39,16 @@ spotify-control-skill/
 ├── SKILL.md                          # Universal Agent Skill entrypoint & instructions
 ├── LICENSE                           # MIT License
 ├── README.md                         # Project documentation
+├── manifest.json                     # Skill Manifest specification
+├── install.sh                        # POSIX Bash installer (Linux / macOS)
+├── install.ps1                       # Windows PowerShell installer
+├── install.bat                       # Windows Command Prompt batch installer
+├── examples/
+│   ├── 01_quickstart.py              # Basic playback & Connect device discovery
+│   ├── 02_create_playlist.py         # Smart playlist creation
+│   └── 03_audio_analysis.py          # Audio features (BPM, energy) & AI recommendations
 ├── scripts/
-│   ├── play_spotify.py               # Cross-platform CLI & D-Bus/AppleScript/Win32 controller
+│   ├── play_spotify.py               # Cross-platform CLI & OS dispatcher
 │   └── spotify_api_helper.py         # Spotify Web API helper & OAuth manager
 ├── references/
 │   └── API_REFERENCE.md              # Full method signatures & documentation
@@ -52,26 +60,28 @@ spotify-control-skill/
 
 ## Installation Guide
 
-### Option 1: Automatic Agent Skill Installation
+### Option 1: Linux & macOS (Bash)
 
-#### For Google Antigravity
 ```bash
-git clone https://github.com/fbetancourt-dev/spotify-control-skill.git ~/.gemini/config/skills/spotify-control
+git clone https://github.com/fbetancourt-dev/spotify-control-skill.git
+cd spotify-control-skill
+bash install.sh
 ```
 
-#### For Codex
-```bash
-git clone https://github.com/fbetancourt-dev/spotify-control-skill.git ~/.codex/skills/spotify-control
+### Option 2: Windows PowerShell
+
+```powershell
+git clone https://github.com/fbetancourt-dev/spotify-control-skill.git
+cd spotify-control-skill
+.\install.ps1
 ```
 
-#### For Claude Code
-```bash
-git clone https://github.com/fbetancourt-dev/spotify-control-skill.git ~/.claude/skills/spotify-control
-```
+### Option 3: Windows CMD Batch
 
-#### For Agents
-```bash
-git clone https://github.com/fbetancourt-dev/spotify-control-skill.git ~/.agents/skills/spotify-control
+```cmd
+git clone https://github.com/fbetancourt-dev/spotify-control-skill.git
+cd spotify-control-skill
+install.bat
 ```
 
 ---
@@ -116,12 +126,6 @@ recs = spotify.get_recommendations(seed_tracks=[top_tracks[0]["uri"]], limit=5)
 spotify.transfer_playback("Echo Dot de Francisco")
 spotify.web_search_and_play(recs[0]["name"])
 ```
-
----
-
-## Contributing
-
-Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change.
 
 ---
 
