@@ -58,6 +58,26 @@ def is_spotify_running():
     except subprocess.CalledProcessError:
         return False
 
+def run_macos_local(arg, query_args=None):
+    cmd_map = {
+        "--play-pause": "playpause",
+        "--next": "next track",
+        "--prev": "previous track",
+    }
+    if arg in cmd_map:
+        cmd = f'tell application "Spotify" to {cmd_map[arg]}'
+        subprocess.run(["osascript", "-e", cmd])
+    elif arg == "--info":
+        script = 'tell application "Spotify" to return name of current track & " - " & artist of current track'
+        res = subprocess.run(["osascript", "-e", script], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if res.returncode == 0:
+            print(f"Now playing (macOS): {res.stdout.strip()}")
+    else:
+        query = arg if query_args is None else " ".join([arg] + query_args)
+        script = f'tell application "Spotify" to play track "spotify:search:{query}"'
+        subprocess.run(["osascript", "-e", script])
+
+
 def wait_for_dbus_registration(timeout=15):
     # Poll DBus names list until org.mpris.MediaPlayer2.spotify shows up
     env = os.environ.copy()
@@ -558,10 +578,14 @@ if __name__ == "__main__":
             
         if use_web:
             import spotify_api_helper
+            import platform
             creds = spotify_api_helper.load_credentials()
             
             if creds is None and os.name == "nt":
                 run_windows_local(arg, sys.argv[2:])
+                sys.exit(0)
+            elif creds is None and platform.system() == "Darwin":
+                run_macos_local(arg, sys.argv[2:])
                 sys.exit(0)
             elif creds is None:
                 spotify_api_helper.print_setup_instructions()

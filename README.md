@@ -1,18 +1,29 @@
 # Spotify Agent Skill (`spotify-control`)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Platforms](https://img.shields.io/badge/OS-Linux%20%7C%20macOS%20%7C%20Windows-blue.svg)]()
 [![AI Platforms](https://img.shields.io/badge/Supports-Antigravity%20%7C%20Codex%20%7C%20Claude--Code%20%7C%20Cursor-brightgreen.svg)]()
 
-A universal, production-ready **Agent Skill** for controlling Spotify playback, managing smart playlists, routing audio to **Spotify Connect** devices (e.g. Amazon Echo / Alexa), discovering top tracks, and generating AI-powered music recommendations.
+A universal, cross-platform **Agent Skill** for controlling Spotify playback, managing smart playlists, routing audio to **Spotify Connect** devices (e.g. Amazon Echo / Alexa), discovering top tracks, and generating AI-powered music recommendations.
 
-Designed for AI agent environments including **Google Antigravity**, **Codex**, **Claude Code**, **Cursor**, and **Agents**.
+Fully compatible with **Linux**, **macOS**, and **Windows**, and integrated for AI agent environments including **Google Antigravity**, **Codex**, **Claude Code**, **Cursor**, and **Agents**.
+
+---
+
+## Cross-Platform Capabilities
+
+| OS | Remote Web API Control | Local Playback Fallback Method | Audio Routing |
+|----|-----------------------|--------------------------------|---------------|
+| 🐧 **Linux** | Full OAuth 2.0 Web API | MPRIS2 D-Bus (`dbus-send`) | PulseAudio / PipeWire / Spotify Connect |
+| 🍎 **macOS** | Full OAuth 2.0 Web API | AppleScript (`osascript`) | Spotify Connect / CoreAudio |
+| 🪟 **Windows** | Full OAuth 2.0 Web API | Win32 Media Keys (`user32.dll`) | Spotify Connect / WASAPI |
 
 ---
 
 ## Features
 
 - 🎧 **Spotify Connect Audio Routing**: Automatically route playback to external speakers (e.g. Amazon Echo / Alexa) and transfer sessions seamlessly.
-- 🐧 **Hybrid Engine (Linux D-Bus + Web API)**: Supports both native Linux D-Bus MPRIS media control and remote Spotify Web API (OAuth 2.0 PKCE).
+- 💻 **Cross-Platform Engine**: Universal Python 3 core supporting Linux D-Bus, macOS AppleScript, and Windows Win32 media dispatchers.
 - 📊 **User Top Tracks Discovery**: Query short-term, medium-term, or long-term top tracks to personalize music recommendations.
 - 🤖 **AI Music Recommendations**: Generate algorithmic recommendations using seed tracks, artists, or genres.
 - 🎛️ **Full Playback Controls**: Track search, play/pause, next, previous, seek position, volume adjustment (0-100%), shuffle, and repeat modes.
@@ -28,7 +39,7 @@ spotify-control-skill/
 ├── LICENSE                           # MIT License
 ├── README.md                         # Project documentation
 ├── scripts/
-│   ├── play_spotify.py               # Linux D-Bus & CLI controller
+│   ├── play_spotify.py               # Cross-platform CLI & D-Bus/AppleScript/Win32 controller
 │   └── spotify_api_helper.py         # Spotify Web API helper & OAuth manager
 ├── references/
 │   └── API_REFERENCE.md              # Full method signatures & documentation
