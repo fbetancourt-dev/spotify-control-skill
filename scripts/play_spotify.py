@@ -123,14 +123,25 @@ def play_song(search_query):
     if not is_spotify_running():
         print("Spotify is closed. Launching Spotify client...")
         env = os.environ.copy()
-        spotify_bin = "/snap/bin/spotify" if os.path.exists("/snap/bin/spotify") else "spotify"
-        subprocess.Popen(
-            [spotify_bin],
-            env=env,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            start_new_session=True
-        )
+        if "DISPLAY" not in env:
+            env["DISPLAY"] = ":0"
+        try:
+            subprocess.Popen(
+                ["gtk-launch", "spotify.desktop"],
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True
+            )
+        except Exception:
+            spotify_bin = "/snap/bin/spotify" if os.path.exists("/snap/bin/spotify") else "spotify"
+            subprocess.Popen(
+                [spotify_bin],
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True
+            )
         print("Waiting for Spotify window and D-Bus registration...")
         if not wait_for_dbus_registration():
             print("Error: Spotify did not register on D-Bus in time.")
