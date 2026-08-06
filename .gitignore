@@ -1,0 +1,16 @@
+# Secret credentials & caches (NEVER COMMIT)
+spotify_api.json
+.spotify_api_cache.json
+*.env
+.env
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE & OS files
+.DS_Store
+.idea/
+.vscode/
+*.log
