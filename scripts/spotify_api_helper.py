@@ -107,7 +107,7 @@ def run_local_server():
         httpd.handle_request()
 
 def authenticate_spotify(client_id, client_secret):
-    scope = "user-modify-playback-state user-read-playback-state playlist-modify-private playlist-modify-public"
+    scope = "user-modify-playback-state user-read-playback-state playlist-modify-private playlist-modify-public user-top-read"
     auth_url = "https://accounts.spotify.com/authorize?" + urllib.parse.urlencode({
         "client_id": client_id,
         "response_type": "code",
