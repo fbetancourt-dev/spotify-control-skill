@@ -295,8 +295,8 @@ def web_search_and_play(query):
 def web_print_info():
     url = "https://api.spotify.com/v1/me/player"
     res = make_spotify_api_request(url)
-    if not res:
-        print("Spotify Connect: No hay reproducción activa o Spotify está cerrado.")
+    if not res or not isinstance(res, dict):
+        print("Spotify Connect: No hay reproducción activa o Spotify está pausado/cerrado.")
         return
         
     if "item" not in res or res["item"] is None:
