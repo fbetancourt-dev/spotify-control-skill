@@ -122,6 +122,7 @@ def play_song(search_query):
     
     if not is_spotify_running():
         print("Spotify is closed. Launching Spotify client...")
+        env = os.environ.copy()
         spotify_bin = "/snap/bin/spotify" if os.path.exists("/snap/bin/spotify") else "spotify"
         subprocess.Popen(
             [spotify_bin],
