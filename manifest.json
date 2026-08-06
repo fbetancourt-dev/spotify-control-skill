@@ -1,0 +1,18 @@
+{
+    "name": "spotify-control",
+    "version": "1.0.0",
+    "description": "Universal Spotify playback control, smart playlist generator, audio features analyzer, and Connect device manager for AI Agents.",
+    "author": "Francisco Betancourt",
+    "license": "MIT",
+    "repository": "https://github.com/fbetancourt-dev/spotify-control-skill",
+    "platforms": ["linux", "macos", "windows"],
+    "supported_ai_agents": ["google-antigravity", "codex", "claude-code", "cursor", "agents"],
+    "dependencies": {
+        "python": ">=3.10"
+    },
+    "entrypoints": {
+        "skill": "SKILL.md",
+        "api_helper": "scripts/spotify_api_helper.py",
+        "cli": "scripts/play_spotify.py"
+    }
+}

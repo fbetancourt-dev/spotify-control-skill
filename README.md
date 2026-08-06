@@ -1,5 +1,6 @@
 # Spotify Agent Skill (`spotify-control`)
 
+[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/fbetancourt-dev/spotify-control-skill/releases/tag/v1.0.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Platforms](https://img.shields.io/badge/OS-Linux%20%7C%20macOS%20%7C%20Windows-blue.svg)]()
 [![AI Platforms](https://img.shields.io/badge/Supports-Antigravity%20%7C%20Codex%20%7C%20Claude--Code%20%7C%20Cursor-brightgreen.svg)]()

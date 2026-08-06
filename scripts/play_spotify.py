@@ -15,6 +15,8 @@ import time
 import re
 import platform
 
+__version__: str = "1.0.0"
+
 DBUS_ADDR = "unix:path=/run/user/1000/bus"
 
 

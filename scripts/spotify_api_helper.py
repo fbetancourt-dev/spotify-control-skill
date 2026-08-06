@@ -7,6 +7,7 @@ via Spotify Connect (e.g., Amazon Echo / Alexa), user top tracks discovery, audi
 listening history, library management ("Liked Songs"), and AI recommendations.
 """
 
+from typing import Optional, List, Dict, Any, Union
 import json
 import os
 import urllib.request
@@ -18,20 +19,21 @@ import time
 import base64
 import re
 
+__version__: str = "1.0.0"
+
 # File paths for configuration and OAuth token cache
-CREDENTIALS_FILE = "/home/fbetancourt/Gemini/spotify_api.json"
-CACHE_FILE = "/home/fbetancourt/Gemini/.spotify_api_cache.json"
-REDIRECT_URI = "http://127.0.0.1:8888/callback"
-PORT = 8888
+CREDENTIALS_FILE: str = "/home/fbetancourt/Gemini/spotify_api.json"
+CACHE_FILE: str = "/home/fbetancourt/Gemini/.spotify_api_cache.json"
+REDIRECT_URI: str = "http://127.0.0.1:8888/callback"
+PORT: int = 8888
 
 
-def load_credentials():
+def load_credentials() -> Optional[Dict[str, str]]:
     """Loads Spotify Client ID and Client Secret from file or environment variables.
 
     Returns:
-        dict: Dictionary containing 'client_id' and 'client_secret', or None if unavailable.
+        Optional[Dict[str, str]]: Dictionary containing 'client_id' and 'client_secret', or None if unavailable.
     """
-    # Check environment variables first
     client_id = os.environ.get("SPOTIFY_CLIENT_ID")
     client_secret = os.environ.get("SPOTIFY_CLIENT_SECRET")
     if client_id and client_secret:
@@ -46,7 +48,7 @@ def load_credentials():
         return None
 
 
-def save_credentials(client_id, client_secret):
+def save_credentials(client_id: str, client_secret: str) -> None:
     """Saves Spotify Client ID and Client Secret to the local credentials JSON file.
 
     Args:
@@ -62,7 +64,7 @@ def save_credentials(client_id, client_secret):
     print(f"Credentials saved successfully to {CREDENTIALS_FILE}.")
 
 
-def get_auth_token_from_code(client_id, client_secret, code):
+def get_auth_token_from_code(client_id: str, client_secret: str, code: str) -> Optional[Dict[str, Any]]:
     """Exchanges an OAuth authorization code for an access token and refresh token.
 
     Args:
@@ -71,7 +73,7 @@ def get_auth_token_from_code(client_id, client_secret, code):
         code (str): Authorization code returned by Spotify OAuth redirect callback.
 
     Returns:
-        dict: Token response containing access_token, refresh_token, and expiration timestamp.
+        Optional[Dict[str, Any]]: Token response containing access_token, refresh_token, and expiration.
     """
     url = "https://accounts.spotify.com/api/token"
     auth_header = base64.b64encode(f"{client_id}:{client_secret}".encode()).decode()
@@ -96,7 +98,7 @@ def get_auth_token_from_code(client_id, client_secret, code):
         return None
 
 
-def refresh_auth_token(client_id, client_secret, refresh_token):
+def refresh_auth_token(client_id: str, client_secret: str, refresh_token: str) -> Optional[Dict[str, Any]]:
     """Refreshes an expired OAuth access token using a valid refresh token.
 
     Args:
@@ -105,7 +107,7 @@ def refresh_auth_token(client_id, client_secret, refresh_token):
         refresh_token (str): Previously stored refresh token.
 
     Returns:
-        dict: Updated token response dictionary with new access_token and expiration.
+        Optional[Dict[str, Any]]: Updated token response dictionary with new access_token and expiration.
     """
     url = "https://accounts.spotify.com/api/token"
     auth_header = base64.b64encode(f"{client_id}:{client_secret}".encode()).decode()
@@ -133,13 +135,12 @@ def refresh_auth_token(client_id, client_secret, refresh_token):
 
 class OAuthCallbackHandler(http.server.SimpleHTTPRequestHandler):
     """HTTP Request Handler to capture OAuth 2.0 authorization redirect callback."""
-    auth_code = None
+    auth_code: Optional[str] = None
     
-    def log_message(self, format, *args):
-        # Suppress standard HTTP server logging
+    def log_message(self, format: str, *args: Any) -> None:
         pass
 
-    def do_GET(self):
+    def do_GET(self) -> None:
         query = urllib.parse.urlparse(self.path).query
         params = urllib.parse.parse_qs(query)
         if "code" in params:
@@ -155,14 +156,14 @@ class OAuthCallbackHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(b"<h1>Authentication Failed</h1>")
 
 
-def run_local_server():
+def run_local_server() -> None:
     """Launches a temporary HTTP server on localhost port 8888 to receive the OAuth callback."""
     server_address = ("", PORT)
     with socketserver.TCPServer(server_address, OAuthCallbackHandler) as httpd:
         httpd.handle_request()
 
 
-def authenticate_spotify(client_id, client_secret):
+def authenticate_spotify(client_id: str, client_secret: str) -> Optional[Dict[str, Any]]:
     """Executes full interactive browser OAuth 2.0 flow with all required Spotify scopes.
 
     Args:
@@ -170,7 +171,7 @@ def authenticate_spotify(client_id, client_secret):
         client_secret (str): Spotify Application Client Secret.
 
     Returns:
-        dict: Token dictionary on success, or None on failure.
+        Optional[Dict[str, Any]]: Token dictionary on success, or None on failure.
     """
     scope = (
         "user-modify-playback-state "
@@ -207,11 +208,11 @@ def authenticate_spotify(client_id, client_secret):
     return None
 
 
-def get_access_token():
+def get_access_token() -> Optional[Dict[str, Any]]:
     """Retrieves a valid OAuth 2.0 access token, automatically refreshing if expired (>1h).
 
     Returns:
-        dict: Active token dictionary containing 'access_token', or None if unauthenticated.
+        Optional[Dict[str, Any]]: Active token dictionary containing 'access_token', or None if unauthenticated.
     """
     creds = load_credentials()
     if not creds:
@@ -230,7 +231,6 @@ def get_access_token():
     except Exception:
         return authenticate_spotify(client_id, client_secret)
         
-    # Check token expiration (with 60-second safety buffer)
     if tokens.get("expires_at", 0) < time.time() + 60:
         print("OAuth token expired. Refreshing token...")
         new_tokens = refresh_auth_token(client_id, client_secret, tokens["refresh_token"])
@@ -245,16 +245,16 @@ def get_access_token():
     return tokens
 
 
-def make_spotify_api_request(url, method="GET", body=None):
+def make_spotify_api_request(url: str, method: str = "GET", body: Optional[Dict[str, Any]] = None) -> Union[Dict[str, Any], bool, None]:
     """Centralized HTTP request helper wrapper with bearer token headers and error parsing.
 
     Args:
         url (str): Target Spotify API endpoint URL.
         method (str): HTTP method ('GET', 'POST', 'PUT', 'DELETE').
-        body (dict, optional): JSON request body payload.
+        body (Optional[Dict[str, Any]]): JSON request body payload.
 
     Returns:
-        dict/bool/None: Parsed JSON response object, True for 204 No Content, or None on error.
+        Union[Dict[str, Any], bool, None]: Parsed JSON response object, True for 204 No Content, or None on error.
     """
     tokens = get_access_token()
     if not tokens:
@@ -287,7 +287,7 @@ def make_spotify_api_request(url, method="GET", body=None):
         return None
 
 
-def print_setup_instructions():
+def print_setup_instructions() -> None:
     """Prints user instructions for setting up Spotify Developer Application credentials."""
     print("\n" + "!"*60)
     print("SPOTIFY API CREDENTIALS SETUP INSTRUCTIONS")
@@ -299,11 +299,15 @@ def print_setup_instructions():
     print("!"*60 + "\n")
 
 
-def list_connect_devices():
-    """Discovers and prints all active Spotify Connect devices on the user's Wi-Fi network."""
+def list_connect_devices() -> List[Dict[str, Any]]:
+    """Discovers and prints all active Spotify Connect devices on the user's Wi-Fi network.
+
+    Returns:
+        List[Dict[str, Any]]: List of device dictionary objects.
+    """
     url = "https://api.spotify.com/v1/me/player/devices"
     res = make_spotify_api_request(url)
-    if res and "devices" in res:
+    if res and isinstance(res, dict) and "devices" in res:
         print("\n=== Spotify Connect Wi-Fi Devices ===")
         for d in res["devices"]:
             active_marker = " (ACTIVE)" if d.get("is_active") else ""
@@ -314,7 +318,7 @@ def list_connect_devices():
         return []
 
 
-def transfer_playback(device_name_or_id):
+def transfer_playback(device_name_or_id: str) -> bool:
     """Transfers current Spotify playback context to a target Spotify Connect device.
 
     Args:
@@ -324,15 +328,13 @@ def transfer_playback(device_name_or_id):
         bool: True if transfer succeeded, False otherwise.
     """
     devices = list_connect_devices()
-    target_id = None
+    target_id: Optional[str] = None
     
-    # Direct match by ID
     for d in devices:
         if d["id"] == device_name_or_id:
             target_id = d["id"]
             break
             
-    # Match by partial case-insensitive device name
     if not target_id:
         for d in devices:
             if device_name_or_id.lower() in d["name"].lower():
@@ -354,7 +356,7 @@ def transfer_playback(device_name_or_id):
         return False
 
 
-def web_search_and_play(query):
+def web_search_and_play(query: str) -> bool:
     """Resolves track search query and initiates playback on target device.
 
     Args:
@@ -365,7 +367,7 @@ def web_search_and_play(query):
     """
     search_url = f"https://api.spotify.com/v1/search?q={urllib.parse.quote(query)}&type=track&limit=1"
     res = make_spotify_api_request(search_url)
-    if not res or "tracks" not in res or not res["tracks"]["items"]:
+    if not res or not isinstance(res, dict) or "tracks" not in res or not res["tracks"]["items"]:
         print(f"No tracks found matching query: '{query}'")
         return False
         
@@ -385,7 +387,7 @@ def web_search_and_play(query):
     return False
 
 
-def web_print_info():
+def web_print_info() -> None:
     """Queries and formats active player status details (track title, artist, volume, shuffle)."""
     url = "https://api.spotify.com/v1/me/player"
     res = make_spotify_api_request(url)
@@ -412,7 +414,7 @@ def web_print_info():
     progress_ms = res.get("progress_ms", 0)
     duration_ms = item.get("duration_ms", 1)
     
-    def format_time_ms(ms):
+    def format_time_ms(ms: int) -> str:
         seconds = int(ms / 1000)
         m, s = divmod(seconds, 60)
         return f"{m:02d}:{s:02d}"
@@ -433,33 +435,33 @@ def web_print_info():
     print(f"Time:    {cur_str} [{bar}] {dur_str} (-{rem_str})\n")
 
 
-def web_seek(seconds):
+def web_seek(seconds: Union[int, float]) -> bool:
     """Seeks to timestamp position in seconds within current track."""
     ms = int(float(seconds) * 1000)
     url = f"https://api.spotify.com/v1/me/player/seek?position_ms={ms}"
     return make_spotify_api_request(url, method="PUT") is not None
 
 
-def web_set_position(seconds):
+def web_set_position(seconds: Union[int, float]) -> bool:
     """Alias for seeking to specific position in seconds."""
     return web_seek(seconds)
 
 
-def web_set_volume(percent):
+def web_set_volume(percent: Union[int, float, str]) -> bool:
     """Sets player volume level (0-100%)."""
     val = max(0, min(100, int(percent)))
     url = f"https://api.spotify.com/v1/me/player/volume?volume_percent={val}"
     return make_spotify_api_request(url, method="PUT") is not None
 
 
-def web_set_shuffle(on_off):
+def web_set_shuffle(on_off: Union[bool, str, int]) -> bool:
     """Enables or disables shuffle playback mode."""
     state = "true" if str(on_off).lower() in ["on", "true", "1"] else "false"
     url = f"https://api.spotify.com/v1/me/player/shuffle?state={state}"
     return make_spotify_api_request(url, method="PUT") is not None
 
 
-def web_set_repeat(mode):
+def web_set_repeat(mode: str) -> bool:
     """Sets playback repeat mode ('track', 'context'/'playlist', or 'off')."""
     m = mode.lower()
     if m in ["track", "song"]:
@@ -473,7 +475,7 @@ def web_set_repeat(mode):
     return make_spotify_api_request(url, method="PUT") is not None
 
 
-def web_play_pause():
+def web_play_pause() -> bool:
     """Toggles play/pause state for active Spotify player session."""
     info_url = "https://api.spotify.com/v1/me/player"
     res = make_spotify_api_request(info_url)
@@ -483,29 +485,29 @@ def web_play_pause():
         return make_spotify_api_request("https://api.spotify.com/v1/me/player/play", method="PUT") is not None
 
 
-def web_next():
+def web_next() -> bool:
     """Skips to the next track in queue."""
     return make_spotify_api_request("https://api.spotify.com/v1/me/player/next", method="POST") is not None
 
 
-def web_prev():
+def web_prev() -> bool:
     """Returns to previous track in queue."""
     return make_spotify_api_request("https://api.spotify.com/v1/me/player/previous", method="POST") is not None
 
 
-def create_web_playlist(name, track_queries):
+def create_web_playlist(name: str, track_queries: List[str]) -> Optional[str]:
     """Creates a new playlist and populates it with track search queries.
 
     Args:
         name (str): Playlist name.
-        track_queries (list): List of song/artist search strings.
+        track_queries (List[str]): List of song/artist search strings.
 
     Returns:
-        str: Created playlist URI on success, or None on failure.
+        Optional[str]: Created playlist URI on success, or None on failure.
     """
     user_url = "https://api.spotify.com/v1/me"
     user_res = make_spotify_api_request(user_url)
-    if not user_res or "id" not in user_res:
+    if not user_res or not isinstance(user_res, dict) or "id" not in user_res:
         print("Error: Could not retrieve current user profile.")
         return None
         
@@ -518,7 +520,7 @@ def create_web_playlist(name, track_queries):
     }
     
     pl_res = make_spotify_api_request(create_url, method="POST", body=body)
-    if not pl_res or "id" not in pl_res:
+    if not pl_res or not isinstance(pl_res, dict) or "id" not in pl_res:
         print("Error creating playlist.")
         return None
         
@@ -526,12 +528,11 @@ def create_web_playlist(name, track_queries):
     playlist_uri = pl_res["uri"]
     print(f"Playlist '{name}' created successfully (ID: {playlist_id}).")
     
-    # Resolve track URIs
-    track_uris = []
+    track_uris: List[str] = []
     for q in track_queries:
         search_url = f"https://api.spotify.com/v1/search?q={urllib.parse.quote(q)}&type=track&limit=1"
         s_res = make_spotify_api_request(search_url)
-        if s_res and "tracks" in s_res and s_res["tracks"]["items"]:
+        if s_res and isinstance(s_res, dict) and "tracks" in s_res and s_res["tracks"]["items"]:
             t = s_res["tracks"]["items"][0]
             track_uris.append(t["uri"])
             print(f"  Adding: '{t['name']}' by {t['artists'][0]['name']}")
@@ -546,7 +547,7 @@ def create_web_playlist(name, track_queries):
     return playlist_uri
 
 
-def web_play_context(context_uri):
+def web_play_context(context_uri: str) -> bool:
     """Initiates playback of a Spotify URI context (playlist, album, artist).
 
     Args:
@@ -564,7 +565,7 @@ def web_play_context(context_uri):
     return False
 
 
-def get_user_top_tracks(limit=20, time_range="medium_term"):
+def get_user_top_tracks(limit: int = 20, time_range: str = "medium_term") -> List[Dict[str, str]]:
     """Fetches user's top played tracks from Spotify Web API.
 
     Args:
@@ -572,15 +573,15 @@ def get_user_top_tracks(limit=20, time_range="medium_term"):
         time_range (str): 'short_term' (~4 weeks), 'medium_term' (~6 months), 'long_term' (years).
 
     Returns:
-        list: List of track info dictionaries (name, artist, album, uri).
+        List[Dict[str, str]]: List of track info dictionaries (name, artist, album, uri).
     """
     url = f"https://api.spotify.com/v1/me/top/tracks?limit={limit}&time_range={time_range}"
     res = make_spotify_api_request(url)
-    if not res or "items" not in res:
+    if not res or not isinstance(res, dict) or "items" not in res:
         print("Error fetching user's top tracks.")
         return []
     
-    tracks = []
+    tracks: List[Dict[str, str]] = []
     for item in res["items"]:
         artist = item["artists"][0]["name"] if item.get("artists") else "Unknown Artist"
         tracks.append({
@@ -592,14 +593,14 @@ def get_user_top_tracks(limit=20, time_range="medium_term"):
     return tracks
 
 
-def get_audio_features(track_id_or_uri):
+def get_audio_features(track_id_or_uri: str) -> Optional[Dict[str, Any]]:
     """Fetches audio feature metrics (BPM, energy, valence, instrumentalness, danceability).
 
     Args:
         track_id_or_uri (str): Spotify track ID or URI.
 
     Returns:
-        dict: Audio feature metrics (bpm, energy, danceability, valence, etc.) or None.
+        Optional[Dict[str, Any]]: Audio feature metrics or None.
     """
     clean_id = track_id_or_uri.split(":")[-1]
     url = f"https://api.spotify.com/v1/audio-features/{clean_id}"
@@ -620,65 +621,65 @@ def get_audio_features(track_id_or_uri):
     }
 
 
-def get_recently_played(limit=20):
+def get_recently_played(limit: int = 20) -> List[Dict[str, str]]:
     """Fetches user's recently played tracks history across all devices.
 
     Args:
         limit (int): Number of recent items to retrieve.
 
     Returns:
-        list: List of recently played track dictionaries.
+        List[Dict[str, str]]: List of recently played track dictionaries.
     """
     url = f"https://api.spotify.com/v1/me/player/recently-played?limit={limit}"
     res = make_spotify_api_request(url)
-    if not res or "items" not in res:
+    if not res or not isinstance(res, dict) or "items" not in res:
         print("Error fetching recently played tracks.")
         return []
         
-    tracks = []
+    tracks: List[Dict[str, str]] = []
     for item in res["items"]:
         track = item.get("track", {})
         artist = track["artists"][0]["name"] if track.get("artists") else "Unknown Artist"
         tracks.append({
-            "name": track.get("name"),
+            "name": track.get("name", ""),
             "artist": artist,
             "album": track.get("album", {}).get("name", ""),
-            "played_at": item.get("played_at"),
-            "uri": track.get("uri")
+            "played_at": item.get("played_at", ""),
+            "uri": track.get("uri", "")
         })
     return tracks
 
 
-def get_saved_tracks(limit=20):
+def get_saved_tracks(limit: int = 20) -> List[Dict[str, str]]:
     """Fetches user's Liked Songs library tracks.
 
     Args:
         limit (int): Number of tracks to retrieve.
 
     Returns:
-        list: List of saved track dictionaries.
+        List[Dict[str, str]]: List of saved track dictionaries.
     """
     url = f"https://api.spotify.com/v1/me/tracks?limit={limit}"
     res = make_spotify_api_request(url)
-    if not res or "items" not in res:
+    if not res or not isinstance(res, dict) or "items" not in res:
         print("Error fetching user saved tracks.")
         return []
         
-    tracks = []
+    tracks: List[Dict[str, str]] = []
     for item in res["items"]:
         track = item.get("track", {})
         artist = track["artists"][0]["name"] if track.get("artists") else "Unknown Artist"
         tracks.append({
-            "name": track.get("name"),
+            "name": track.get("name", ""),
             "artist": artist,
             "album": track.get("album", {}).get("name", ""),
-            "added_at": item.get("added_at"),
-            "uri": track.get("uri")
+            "added_at": item.get("added_at", ""),
+            "uri": track.get("uri", "")
         })
     return tracks
 
 
-def save_track_to_library(track_id_or_uri):
+def save_track_to_library(track_id_or_uri: str) -> bool:
     """Saves a track to the user's Liked Songs library.
 
     Args:
@@ -696,7 +697,7 @@ def save_track_to_library(track_id_or_uri):
     return False
 
 
-def remove_track_from_library(track_id_or_uri):
+def remove_track_from_library(track_id_or_uri: str) -> bool:
     """Removes a track from the user's Liked Songs library.
 
     Args:
@@ -714,17 +715,22 @@ def remove_track_from_library(track_id_or_uri):
     return False
 
 
-def get_recommendations(seed_tracks=None, seed_artists=None, seed_genres=None, limit=20):
+def get_recommendations(
+    seed_tracks: Optional[List[str]] = None,
+    seed_artists: Optional[List[str]] = None,
+    seed_genres: Optional[List[str]] = None,
+    limit: int = 20
+) -> List[Dict[str, str]]:
     """Generates track recommendations based on seed tracks, artists, or genres.
 
     Args:
-        seed_tracks (list, optional): List of track URIs or IDs.
-        seed_artists (list, optional): List of artist URIs or IDs.
-        seed_genres (list, optional): List of genre strings.
+        seed_tracks (Optional[List[str]]): List of track URIs or IDs.
+        seed_artists (Optional[List[str]]): List of artist URIs or IDs.
+        seed_genres (Optional[List[str]]): List of genre strings.
         limit (int): Number of recommendations to return.
 
     Returns:
-        list: Recommended track dictionaries.
+        List[Dict[str, str]]: Recommended track dictionaries.
     """
     params = [f"limit={limit}"]
     if seed_tracks:
@@ -736,11 +742,11 @@ def get_recommendations(seed_tracks=None, seed_artists=None, seed_genres=None, l
         
     url = f"https://api.spotify.com/v1/recommendations?{'&'.join(params)}"
     res = make_spotify_api_request(url)
-    if not res or "tracks" not in res:
+    if not res or not isinstance(res, dict) or "tracks" not in res:
         print("Error fetching recommendations.")
         return []
         
-    tracks = []
+    tracks: List[Dict[str, str]] = []
     for item in res["tracks"]:
         artist = item["artists"][0]["name"] if item.get("artists") else "Unknown Artist"
         tracks.append({
