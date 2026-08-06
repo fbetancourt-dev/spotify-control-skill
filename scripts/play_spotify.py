@@ -122,11 +122,9 @@ def play_song(search_query):
     
     if not is_spotify_running():
         print("Spotify is closed. Launching Spotify client...")
-        env = os.environ.copy()
-        # Fall back to X11 to prevent Wayland black screen if it occurs
-        env["WAYLAND_DISPLAY"] = ""
+        spotify_bin = "/snap/bin/spotify" if os.path.exists("/snap/bin/spotify") else "spotify"
         subprocess.Popen(
-            ["flatpak", "run", "com.spotify.Client"],
+            [spotify_bin],
             env=env,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
